@@ -34,7 +34,7 @@ issue ──> Neon (branch + PR "Closes #n") ──> Sol (review no GitHub) ─�
 |---|---|---|
 | [#2](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/2) | Stack | Playwright + TypeScript, Node 22, só o Chromium, dependências mínimas |
 | [#3](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/3) | Arquitetura | Page objects + cliente de API tipado + factories + fixtures; asserções só nos specs |
-| [#4](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/4) | Flakiness e isolamento | Dados únicos, login via API com token injetado, espera fixa bloqueada no lint, teardown no `afterEach`, sem retries |
+| [#4](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/4) | Flakiness e isolamento | Dados únicos, login via API com token injetado, espera fixa proibida (o lint trava `page.waitForTimeout()`; `sleep()` e similares são fiscalizados na revisão), teardown no `afterEach`, sem retries |
 | [#5](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/5) | Processo | Fluxo por issue, gate de merge, critérios de revisão, limite de 3 rodadas |
 
 Decisões ajustadas durante o trabalho:
@@ -54,47 +54,60 @@ A fundação já incluiu um cenário de API (A1) e um de UI (B1). Assim o CI tev
 
 ## Linha do tempo
 
+Fontes de cada horário:
+- abertura de PR, publicação de review e merge: `createdAt`, `submitted_at` e `mergedAt` do GitHub;
+- commits: horário do commit;
+- despachos e mensagens: registros do Orca;
+- eventos marcados com *: relato do coordenador, sem registro independente.
+
 | Horário | Evento |
 |---|---|
-| 13:50 | Helder entrega o desafio e as regras ao coordenador |
-| 13:57 | Coordenador confirma o `gh` autenticado e os agentes no Orca; faz `git init` e o commit inicial, e cria o repositório privado |
-| 14:03 | Issues #1–#15 criadas, com as sub-issues ligadas; plano apresentado ao Helder |
-| 14:05 | Helder aprova o plano |
-| 14:06 | Neon despachado na #6 |
-| 14:10 | Neon pergunta sobre o trailer e a branch; o trailer vai para o Helder |
-| 14:16 | Neon termina a implementação local e espera o trailer |
-| 14:20 | Helder decide o trailer; Neon faz os commits e o push |
-| 14:21 | PR #16 aberto, CI verde em 50 s |
-| 14:22 | Sol despachado para revisar o #16 |
-| 14:27 | Sol: MUDANÇAS NECESSÁRIAS (3 bloqueios) |
-| 14:28 | Coordenador resolve o bloqueio 1 (decisão); bloqueios 2 e 3 voltam ao Neon |
-| 14:30 | Neon corrige (`e0b2e1f`); CI verde |
-| 14:33 | Sol: APROVADO |
-| 14:34 | Merge do #16; issues #6–#9 fechadas; onda 2 despachada (5 Neons) |
-| 14:40 | PR #17 (A2, #10) aberto: só o spec novo, CI verde |
-| 14:41 | Sol despachado para revisar o #17 |
-| 14:42 | PR #18 (A3, #11) aberto: spec + `listArticles` no cliente, CI verde; Sol despachado para revisar |
-| 14:43 | PR #19 (README, #14) aberto: Neon rodou cada comando documentado, CI verde; Sol despachado para revisar |
-| 14:43 | PR #20 (B2, #12) aberto: spec + 2 métodos de page object, CI verde; Sol despachado para revisar |
-| 14:46 | PR #21 (B3, #13) aberto. Achados da investigação: POST sai com barra final (`/api/articles/`); após o 500 a SPA reabilita o formulário e preserva os campos; mensagem de erro só aparece se o corpo do 500 tiver `errors`. CI verde |
-| 14:47 | Sol despachado para revisar o #21. Todos os 5 PRs da onda 2 abertos em ~13 min; 5 revisões em paralelo |
-| 14:47 | Sol: #17 MUDANÇAS NECESSÁRIAS (createdAt aceitava 30 de fevereiro); devolvido ao Neon |
-| 14:49 | Sol: #20 APROVADO na 1ª rodada (simulou duas falhas de UI: teardown fez DELETE 204 e GET 404 nos dois slugs; estável com 1 e 2 workers). Merge do #20; #12 fechada |
-| 14:50 | Sol: #19 (README) MUDANÇAS NECESSÁRIAS (3 imprecisões de texto) e #18 (A3) MUDANÇAS NECESSÁRIAS (falso negativo na prova de não criação; header herdável). Coordenador ajusta o critério da #11; ambos voltam aos Neons, com rebase na main |
-| 14:53 | Sol: #17 rodada 2 MUDANÇAS NECESSÁRIAS. A correção (sugerida pelo coordenador) ficou estreita demais e rejeitava ISO 8601 válido com fuso ou sem ms. O coordenador manda uma receita exata para a última rodada |
-| 14:54 | Sol: #21 (B3) MUDANÇAS NECESSÁRIAS (mensagem oculta passaria; seletor CSS evitável); devolvido ao Neon |
-| 14:56 | Sol: #19 (README) APROVADO na rodada 2. O merge fica para o fim, depois da checagem final contra A2, A3 e B3 integrados |
-| 14:57 | #18 corrigido (4dab6fe): `src/api` voltou a ficar igual à main; fixture de contexto anônimo. Sol revalida |
-| 14:58 | #17 corrigido (ce1c756) com a receita; Sol revalida (rodada 3, a última) |
-| 14:58 | #21 corrigido (9a7b8a4); Sol revalida |
-| 14:59 | Sol: #18 APROVADO na rodada 2 (provou em loopback que nenhum Authorization vaza nas chamadas anônimas). Merge do #18; #11 fechada |
-| 15:00 | Sol: #17 APROVADO na rodada 3. Merge do #17; #10 fechada |
-| 15:01 | Sol: #21 APROVADO na rodada 2 (a simulação da mensagem oculta agora falha no `toBeVisible`). Merge do #21; #13 fechada. Os 6 cenários estão na main |
-| 15:01 | Neon do README faz rebase e confere o texto contra os specs integrados |
-| 15:05 | CI da `main` verde nos 4 merges da onda 2. O Sol faz a conferência final do README; o coordenador abre o PR deste registro (#15) |
-| 15:06 | PR #22 (este registro, #15) aberto; Sol despachado para checar a fidelidade |
-| 15:07 | Sol: #19 (README) APROVADO na conferência final contra os specs integrados (10/10 testes). Merge do #19; #14 fechada |
-| depois | Merge deste PR (#22) depois da aprovação do Sol. O horário fica no histórico do GitHub. Em seguida, o Helder aprova tornar o repositório público |
+| 13:50* | Helder entrega o desafio e as regras ao coordenador |
+| 13:57:36 | Repositório privado criado, depois do commit inicial (`AGENTS.md`, `CLAUDE.md`, `.claude/`) |
+| 14:00:39 | Issue #1 criada. As issues #2–#15 vêm em seguida, até 14:01:08, e depois as sub-issues são ligadas |
+| 14:05* | Helder aprova o plano e define o backup do Neon |
+| 14:06:15 | Neon despachado na #6 |
+| 14:10* | Neon pergunta sobre o trailer e a branch; a pergunta do trailer vai para o Helder |
+| 14:19:13 | Decisão do Helder sobre o trailer repassada ao Neon |
+| 14:20:10 | PR #16 (#6, #7, #8, #9) aberto |
+| 14:21:06 | CI do #16 verde (50 s) |
+| 14:27:31 | Review do #16, rodada 1: MUDANÇAS NECESSÁRIAS (3 bloqueios) |
+| 14:28:32 | Coordenador ajusta a decisão #2 (`@types/node`); os outros 2 bloqueios voltam ao Neon |
+| 14:30:35 | Correção do Neon (`e0b2e1f`) |
+| 14:33:54 | Review do #16, rodada 2: APROVADO |
+| 14:34:21 | Merge do #16; issues #6–#9 fechadas |
+| 14:34:32 | Onda 2 despachada: 5 Neons em paralelo (#10–#14) |
+| 14:38:54 | PR #17 (A2, #10) aberto |
+| 14:40:12 | PR #18 (A3, #11) aberto |
+| 14:41:20 | PR #19 (README, #14) aberto |
+| 14:41:57 | PR #20 (B2, #12) aberto |
+| 14:45:29 | PR #21 (B3, #13) aberto. Achados da investigação: o POST sai com barra final (`/api/articles/`); depois do 500 a SPA reabilita o formulário e preserva os campos; a mensagem de erro só aparece se o corpo do 500 tiver `errors` |
+| 14:46:42 | Review do #17, rodada 1: MUDANÇAS NECESSÁRIAS (`createdAt` aceitava 30 de fevereiro) |
+| 14:48:40 | Review do #20, rodada 1: APROVADO |
+| 14:49:25 | Review do #19, rodada 1: MUDANÇAS NECESSÁRIAS (3 imprecisões de texto) |
+| 14:49:31 | Merge do #20; #12 fechada |
+| 14:49:38 | Review do #18, rodada 1: MUDANÇAS NECESSÁRIAS (falso negativo na prova de não criação; header herdável) |
+| 14:49:56 | Correção do Neon no #17 (`6574199`) |
+| 14:50:51 | Coordenador ajusta o critério da #11 |
+| 14:52:05 | Correção do Neon no #19 (`03f3887`) |
+| 14:53:35 | Review do #21, rodada 1: MUDANÇAS NECESSÁRIAS (mensagem oculta passaria; seletor CSS evitável) |
+| 14:53:36 | Review do #17, rodada 2: MUDANÇAS NECESSÁRIAS (a correção rejeitava ISO 8601 válido); o coordenador manda uma receita exata |
+| 14:54:50 | Review do #19, rodada 2: APROVADO. O merge fica para depois da conferência final |
+| 14:55:51 | Correção do Neon no #18 (`4dab6fe`) |
+| 14:56:42 | Correção do Neon no #21 (`9a7b8a4`) |
+| 14:56:46 | Correção do Neon no #17 (`ce1c756`), seguindo a receita |
+| 14:59:27 | Review do #18, rodada 2: APROVADO |
+| 14:59:51 | Merge do #18; #11 fechada |
+| 15:00:07 | Review do #17, rodada 3: APROVADO |
+| 15:00:30 | Review do #21, rodada 2: APROVADO |
+| 15:00:33 | Merge do #17; #10 fechada |
+| 15:00:57 | Merge do #21; #13 fechada. Os 6 cenários estão na `main` |
+| 15:03:21 | Rebase final do README sobre a `main` integrada (`b588390`) |
+| 15:05 | Sol despachado para a conferência final do README |
+| 15:06:31 | PR #22 (este registro, #15) aberto |
+| 15:06:52 | Review do #19, conferência final: APROVADO |
+| 15:07:15 | Merge do #19; #14 fechada |
+| depois | Merge deste PR (#22), com o horário no histórico do GitHub. Quando este registro foi escrito, a aprovação do Helder para tornar o repositório público ainda estava pendente |
 
 ## Rodadas de revisão
 
@@ -119,7 +132,7 @@ O Sol também confirmou de forma independente, com dois usuários, que o Global 
 
 | Item | Como o Sol provou | Resolução |
 |---|---|---|
-| Bloqueio: `createdAt`/`updatedAt` aceitavam uma data impossível | Simulou `2030-02-30T12:00:00.000Z` com o relógio em 2 de março: `Date.parse` normalizou a data e o teste passou | Exigir ida e volta: `new Date(v).toISOString() === v` |
+| Bloqueio: `createdAt`/`updatedAt` aceitavam uma data impossível | Simulou `2030-02-30T12:00:00.000Z` com o relógio em 2 de março: `Date.parse` normalizou a data e o teste passou | 1ª tentativa: exigir ida e volta com `toISOString()`. A solução final, da rodada 2, valida o calendário pelos componentes e aceita fuso e fração opcionais |
 | Sugestão: um slug de tipo errado levava o teardown a `DELETE /articles/123` | Simulou `slug: 123` | Validar que o slug é uma string não vazia antes de guardá-lo |
 
 **Rodada 2, MUDANÇAS NECESSÁRIAS** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/17#pullrequestreview-6304599687)). As duas correções funcionaram, mas a de data criou um problema novo. A sugestão de ida e volta do coordenador era estreita demais e virou uma regex que só aceitava UTC com milissegundos. Com isso, o teste rejeitava `2030-03-02T08:00:00-04:00` e `2030-03-02T12:00:00Z`, que são ISO 8601 válidos. A lição é que o coordenador também erra, e a revisão pegou. Para não estourar o limite de rodadas, o coordenador mandou uma receita exata: regex ISO 8601 com fuso, validação de calendário pelos componentes, `Date.parse` e recência.
@@ -128,7 +141,7 @@ O Sol também confirmou de forma independente, com dois usuários, que o Global 
 
 ### PR #20: B2, isolamento e teardown (1 rodada)
 
-**Rodada 1, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/20#pullrequestreview-6304511339)). O Sol rodou a suíte com 2 workers (6/6, com `--repeat-each=3`) e com 1 worker (2/2), o que significa o mesmo usuário nos dois testes. Também injetou duas falhas intencionais de UI e confirmou que o `afterEach` excluiu os dois artigos (DELETE 204) e que o GET seguinte deu 404.
+**Rodada 1, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/20#pullrequestreview-6304511339)). O Sol rodou o spec `tests/e2e/data-isolation.spec.ts` com 2 workers e `--repeat-each=3` (6/6) e com 1 worker (2/2), o que significa o mesmo usuário nos dois testes. A suíte completa passou 5/5. Também injetou duas falhas intencionais de UI e confirmou que o `afterEach` excluiu os dois artigos (DELETE 204) e que o GET seguinte deu 404.
 
 ### PR #18: A3, controle de acesso
 
@@ -136,7 +149,7 @@ O Sol também confirmou de forma independente, com dois usuários, que o Global 
 
 | Bloqueio | Como o Sol provou | Resolução |
 |---|---|---|
-| A prova de que o POST sem token não criou o artigo, feita via `GET /articles` por título, dava falso negativo | Criou um artigo de controle (200 por slug), e a listagem anônima não o mostrou. Num controle local, o spec falhou com o título na 1ª página e passou com ele na posição 51 | O coordenador corrigiu o próprio critério da #11: um artigo anônimo não teria autor, então não há leitura confiável. A checagem e o `listArticles` saem; a prova de que a operação não teve efeito fica no DELETE |
+| A prova de que o POST sem token não criou o artigo, feita via `GET /articles` por título, dava falso negativo | Criou um artigo de controle (200 por slug), e a listagem anônima não o mostrou. Num controle local, o spec falhou corretamente com o título na 1ª página, mas passou com ele na posição 51 | O coordenador corrigiu o próprio critério da #11: um artigo anônimo não teria autor, então não há leitura confiável. A checagem e o `listArticles` saem; a prova de que a operação não teve efeito fica no DELETE |
 | Chamadas "sem token" herdariam um `Authorization` padrão do contexto | Capturou as requisições em loopback com `extraHTTPHeaders` configurado: o header saiu e o spec aceitou o 401 | Usar um contexto HTTP explicitamente anônimo |
 
 **Rodada 2, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/18#pullrequestreview-6304697178)). O Sol repetiu a captura em loopback com um `Authorization` padrão configurado: POST, DELETE e GET anônimos saíram sem o header, e o setup e o teardown continuaram autenticados.
@@ -152,7 +165,7 @@ Resolução: o texto foi corrigido para não prometer mais do que o código faz.
 
 **Rodada 2, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304619796)). O Sol conferiu o B2 integrado e a compatibilidade com o ajuste da #11.
 
-**Conferência final, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304811435)). Depois do merge de todos os specs, o Neon fez rebase e corrigiu a única divergência, a descrição do mock e do comportamento do B3. O Sol conferiu o README inteiro contra o código final.
+**Conferência final, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304811435)). Depois do merge de todos os specs, o Neon fez rebase e corrigiu a única divergência, a descrição do mock e do comportamento do B3. O Sol conferiu o README inteiro contra o código final. No B3, o reenvio efetivo é exercitado no caso em que o 500 traz `errors`; no caso sem `errors`, o teste verifica a edição e o botão habilitado.
 
 ### PR #21: B3, erro 500 simulado
 
@@ -174,7 +187,7 @@ Resolução: o texto foi corrigido para não prometer mais do que o código faz.
 | 3 | 14:20 | Decidiu o trailer do Neon | O Antigravity não tem trailer padrão e inventar e-mail estava vetado: decisão dele |
 | 4 | 14:36 | Pediu uma previsão e avisou que a entrega tem de sair hoje (último dia do prazo) | O coordenador antecipou este registro e passou a fazer o merge de cada PR assim que aprovado |
 
-Fora essas intervenções, nenhuma decisão técnica precisou do Helder. Os ajustes de critério (#2, #5, #10 e #11) foram decididos pelo coordenador a partir das revisões do Sol. A divergência mais longa, a validação de data da A2, fechou na 3ª rodada, dentro do limite, sem precisar escalar.
+Fora essas intervenções, nenhuma decisão técnica precisou do Helder. Os ajustes de decisão e critério (#2, #5 e #11) foram decididos pelo coordenador, os de #2 e #11 a partir das revisões do Sol. O critério da #10 não mudou: o que mudou na A2 foi a implementação do spec. A divergência mais longa, a validação de data da A2, fechou na 3ª rodada, dentro do limite, sem precisar escalar.
 
 ## Problemas encontrados
 
@@ -190,22 +203,22 @@ Fora essas intervenções, nenhuma decisão técnica precisou do Helder. Os ajus
 
 | Métrica | Valor |
 |---|---|
-| Tempo total, do desafio aos 6 cenários na `main` | 13:50 → 15:01 (1h11) |
-| Fundação (#6), do despacho ao merge | 28 min |
-| Onda 2, do despacho aos 5 PRs abertos (em paralelo) | 13 min |
+| Tempo total, do desafio aos 6 cenários na `main` | 13:50* → 15:00:57 (cerca de 1h11) |
+| Fundação (#6), do despacho ao merge | 28 min 06 s (14:06:15 → 14:34:21) |
+| Onda 2, do despacho ao último dos 5 PRs abertos (em paralelo) | 10 min 57 s (14:34:32 → 14:45:29) |
 | PRs | 7 (#16–#21 e este) |
 | Rodadas de revisão do Sol (#16–#21) | 12, mais a conferência final do README |
 | Bloqueios levantados pelo Sol e resolvidos | 12 |
 | Intervenções do Helder | 4 (mais a aprovação para tornar o repositório público) |
-| Commits de trabalho com `Co-Authored-By` (até a onda 2) | 15 de 15 (14 do Neon, 1 do Claude). Os merge commits são criados pelo GitHub no merge do coordenador |
+| Commits de trabalho (sem merge) com `Co-Authored-By`, em `12527e3` (fim da onda 2, com o README) | 18 de 18 (17 do Neon, 1 do Claude). Os commits deste PR também têm o trailer. Os merge commits são criados pelo GitHub no merge do coordenador |
 
 ## O que a revisão pegou
 
-Quase todos os bloqueios do Sol eram defeitos que deixariam um teste verde por engano:
-- um token na raiz da resposta de erro;
-- uma data impossível;
-- uma mensagem de erro invisível;
-- uma listagem que nunca encontraria o artigo;
-- um header herdado.
+Os 12 bloqueios incluem imprecisões do README, um seletor CSS, uma dependência fora da lista e um teste que falhava com uma resposta válida (o ISO com fuso na A2). Cinco deles eram falsos verdes, testes que passariam por engano:
+- um token na raiz da resposta de erro aceito na A1;
+- uma data impossível aceita na A2;
+- uma mensagem de erro invisível aceita no B3;
+- uma listagem que podia omitir um artigo existente, por visibilidade ou paginação, na A3;
+- um header `Authorization` herdado nas chamadas "sem token" da A3.
 
-Em cada caso, o Sol provou o problema com uma resposta simulada ou capturando as requisições, e repetiu a prova depois da correção.
+Nesses casos, o Sol provou o problema com uma resposta simulada ou capturando as requisições, e repetiu a prova depois da correção.
