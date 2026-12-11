@@ -60,8 +60,22 @@ export interface ArticleResponse {
   article: Article;
 }
 
+export interface ArticlesListResponse {
+  articles: Article[];
+  articlesCount: number;
+}
+
+export interface ListArticlesParams {
+  limit?: number;
+}
+
 export interface ApiErrorResponse {
   errors: Record<string, string[]>;
+}
+
+export interface ApiMessageErrorResponse {
+  status: string;
+  message: string;
 }
 
 export interface ApiResponse<T> {
