@@ -91,7 +91,8 @@ Fontes de cada horário:
 | 14:50:51 | Coordenador ajusta o critério da #11 |
 | 14:52:05 | Correção do Neon no #19 (`03f3887`) |
 | 14:53:35 | Review do #21, rodada 1: MUDANÇAS NECESSÁRIAS (mensagem oculta passaria; seletor CSS evitável) |
-| 14:53:36 | Review do #17, rodada 2: MUDANÇAS NECESSÁRIAS (a correção rejeitava ISO 8601 válido); o coordenador manda uma receita exata |
+| 14:53:36 | Review do #17, rodada 2: MUDANÇAS NECESSÁRIAS (a correção rejeitava ISO 8601 válido) |
+| 14:54:29 | O coordenador manda ao Neon do #17 a receita exata de validação ISO |
 | 14:54:50 | Review do #19, rodada 2: APROVADO. O merge fica para depois da conferência final |
 | 14:55:51 | Correção do Neon no #18 (`4dab6fe`) |
 | 14:56:42 | Correção do Neon no #21 (`9a7b8a4`) |
@@ -102,7 +103,8 @@ Fontes de cada horário:
 | 15:00:30 | Review do #21, rodada 2: APROVADO |
 | 15:00:33 | Merge do #17; #10 fechada |
 | 15:00:57 | Merge do #21; #13 fechada. Os 6 cenários estão na `main` |
-| 15:03:21 | Rebase final do README sobre a `main` integrada (`b588390`) |
+| 15:01:22 | Rebase final do README sobre a `main` integrada |
+| 15:03:21 | Ajuste do README à descrição real do B3 (`b588390`) |
 | 15:05 | Sol despachado para a conferência final do README |
 | 15:06:31 | PR #22 (este registro, #15) aberto |
 | 15:06:52 | Review do #19, conferência final: APROVADO |
@@ -132,7 +134,7 @@ O Sol também confirmou de forma independente, com dois usuários, que o Global 
 
 | Item | Como o Sol provou | Resolução |
 |---|---|---|
-| Bloqueio: `createdAt`/`updatedAt` aceitavam uma data impossível | Simulou `2030-02-30T12:00:00.000Z` com o relógio em 2 de março: `Date.parse` normalizou a data e o teste passou | 1ª tentativa: exigir ida e volta com `toISOString()`. A solução final, da rodada 2, valida o calendário pelos componentes e aceita fuso e fração opcionais |
+| Bloqueio: `createdAt`/`updatedAt` aceitavam uma data impossível | Simulou `2030-02-30T12:00:00.000Z` com o relógio em 2 de março: `Date.parse` normalizou a data e o teste passou | 1ª tentativa: exigir ida e volta com `toISOString()`. A solução final, da rodada 2, valida o calendário pelos componentes e exige `Z` ou deslocamento de fuso; só a fração de segundo é opcional |
 | Sugestão: um slug de tipo errado levava o teardown a `DELETE /articles/123` | Simulou `slug: 123` | Validar que o slug é uma string não vazia antes de guardá-lo |
 
 **Rodada 2, MUDANÇAS NECESSÁRIAS** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/17#pullrequestreview-6304599687)). As duas correções funcionaram, mas a de data criou um problema novo. A sugestão de ida e volta do coordenador era estreita demais e virou uma regex que só aceitava UTC com milissegundos. Com isso, o teste rejeitava `2030-03-02T08:00:00-04:00` e `2030-03-02T12:00:00Z`, que são ISO 8601 válidos. A lição é que o coordenador também erra, e a revisão pegou. Para não estourar o limite de rodadas, o coordenador mandou uma receita exata: regex ISO 8601 com fuso, validação de calendário pelos componentes, `Date.parse` e recência.
@@ -221,4 +223,4 @@ Os 12 bloqueios incluem imprecisões do README, um seletor CSS, uma dependência
 - uma listagem que podia omitir um artigo existente, por visibilidade ou paginação, na A3;
 - um header `Authorization` herdado nas chamadas "sem token" da A3.
 
-Nesses casos, o Sol provou o problema com uma resposta simulada ou capturando as requisições, e repetiu a prova depois da correção.
+Nesses casos, o Sol provou o problema com uma resposta simulada ou capturando as requisições. Depois da correção, repetiu a mesma prova, com uma exceção: na A3, a prova por listagem saiu do spec, e a segunda revisão verificou a checagem que a substituiu (simulando um `401` com `article` no corpo).
