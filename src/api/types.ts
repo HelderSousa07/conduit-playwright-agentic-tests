@@ -64,6 +64,11 @@ export interface ApiErrorResponse {
   errors: Record<string, string[]>;
 }
 
+export interface ApiMessageErrorResponse {
+  status: string;
+  message: string;
+}
+
 export interface ApiResponse<T> {
   status: number;
   ok: boolean;
