@@ -21,8 +21,7 @@ export class EditorPage {
   }
 
   tagItem(tag: string): Locator {
-    // As tags adicionadas no editor ficam em <div class="tag-list"><span> sem role ARIA próprio.
-    return this.page.locator('.tag-list').getByText(tag, { exact: true });
+    return this.page.getByText(tag, { exact: true });
   }
 
   async fillArticle(article: CreateArticleInput): Promise<void> {

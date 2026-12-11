@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Page, Response } from '@playwright/test';
 import type { ApiErrorResponse, ArticleResponse } from '../../src/api/types';
 import { buildArticle } from '../../src/data/article.factory';
@@ -8,7 +9,6 @@ const ARTICLES_ENDPOINT_PATH = /\/api\/articles\/?$/;
 
 interface InterceptedPost {
   method: string;
-  url: string;
   postData: string | null;
 }
 
@@ -42,7 +42,6 @@ async function mockPublishServerError(
 
       interceptedPosts.push({
         method: request.method(),
-        url: request.url(),
         postData: request.postData(),
       });
 
@@ -91,7 +90,7 @@ test.describe('Parte B — Resiliência na publicação com falha 500 (Network M
     homePage,
     editorPage,
   }, testInfo) => {
-    const expectedTag = 'playwright';
+    const expectedTag = `tag-w${testInfo.workerIndex}-${randomUUID().slice(0, 8)}`;
     const article = buildArticle(testInfo.workerIndex, {
       tagList: [expectedTag],
     });
@@ -130,6 +129,7 @@ test.describe('Parte B — Resiliência na publicação com falha 500 (Network M
 
     await expect(authenticatedPage).toHaveURL(/\/editor$/);
     await expect(authenticatedPage).not.toHaveURL(/\/article\//);
+    await expect(editorPage.errorMessages).toBeVisible();
     await expect(editorPage.errorMessages).toHaveText([
       'server Internal Server Error',
     ]);
@@ -150,6 +150,7 @@ test.describe('Parte B — Resiliência na publicação com falha 500 (Network M
 
     expect(secondResponse.status()).toBe(500);
     expect(interceptedPosts).toHaveLength(2);
+    expect(interceptedPosts[1].postData).toContain(updatedTitle);
     await expect(authenticatedPage).toHaveURL(/\/editor$/);
     await expect(editorPage.titleInput).toHaveValue(updatedTitle);
 
@@ -181,7 +182,7 @@ test.describe('Parte B — Resiliência na publicação com falha 500 (Network M
     homePage,
     editorPage,
   }, testInfo) => {
-    const expectedTag = 'playwright';
+    const expectedTag = `tag-w${testInfo.workerIndex}-${randomUUID().slice(0, 8)}`;
     const article = buildArticle(testInfo.workerIndex, {
       tagList: [expectedTag],
     });
