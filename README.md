@@ -45,7 +45,7 @@ $env:CI='true'; npm test
 
 ### Apontar para outro ambiente (`UI_URL` e `API_URL`)
 
-Por padrão, `UI_URL` aponta para `https://conduit.bondaracademy.com` e `API_URL` para `https://conduit-api.bondaracademy.com/api`. Ambas podem ser sobrescritas via variáveis de ambiente:
+Por padrão, `UI_URL` aponta para `https://conduit.bondaracademy.com` e `API_URL` para `https://conduit-api.bondaracademy.com/api`. `API_URL` altera o cliente HTTP usado pela suíte (setup de usuário, teardown e testes da Parte A), enquanto `UI_URL` define a URL da aplicação web aberta pelo navegador — por isso, ao apontar para outro ambiente, `UI_URL` precisa servir uma SPA configurada para o mesmo backend de `API_URL` (trocar apenas `API_URL` mantém a SPA usando o próprio backend):
 
 ```bash
 # Linux / macOS (bash/zsh)
@@ -65,7 +65,7 @@ $env:UI_URL='https://conduit.bondaracademy.com'; $env:API_URL='https://conduit-a
 | Parte A — API | Criação de artigo autenticado (`POST /articles`, status `201`) e validação de contrato da resposta | [`tests/api/article-contract.spec.ts`](tests/api/article-contract.spec.ts) | [#10](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/10) |
 | Parte A — API | Controle de acesso: bloqueio (`401`) na criação (`POST /articles`) e exclusão (`DELETE /articles/:slug`) sem token | [`tests/api/access-control.spec.ts`](tests/api/access-control.spec.ts) | [#11](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/11) |
 | Parte B — E2E | Fluxo crítico com autenticação programática via API, publicação pela UI e validação na página do artigo e no Global Feed | [`tests/e2e/publish-article.spec.ts`](tests/e2e/publish-article.spec.ts) | [#9](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/9) |
-| Parte B — E2E | Isolamento de dados em paralelo com massa única e exclusão do artigo via API no `afterEach` | [`tests/e2e/data-isolation.spec.ts`](tests/e2e/data-isolation.spec.ts) | [#12](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/12) |
+| Parte B — E2E | Isolamento de dados em paralelo com massa única, validação na UI e exclusão via API no `afterEach` (confirmando `404`) | [`tests/e2e/data-isolation.spec.ts`](tests/e2e/data-isolation.spec.ts) | [#12](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/12) |
 | Parte B — E2E | Resiliência e simulação de erro `500` na publicação (`POST /api/articles`) via mock de rede sem quebrar a UI | [`tests/e2e/publish-failure.spec.ts`](tests/e2e/publish-failure.spec.ts) | [#13](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/issues/13) |
 
 ## Arquitetura e estrutura de pastas
@@ -96,8 +96,8 @@ As decisões anti-flakiness estão documentadas na [#4](https://github.com/Helde
 
 - **Dados únicos por execução e worker:** as factories em `src/data/` combinam `workerIndex` com prefixo de `crypto.randomUUID()`, evitando colisões entre execuções e workers paralelos.
 - **Autenticação programática:** a fixture `workerUser` (`scope: 'worker'`) registra e autentica um usuário via API uma vez por worker, e `authenticatedPage` injeta o JWT no `localStorage` (`jwtToken`) via `page.addInitScript` antes do primeiro `goto`, sem passar pela tela de login.
-- **Web-first assertions e sincronismo explícito:** apenas asserções auto-retentáveis (`toBeVisible`, `toHaveURL`, `toHaveText`) e `page.waitForResponse` acoplado à ação que dispara a requisição.
-- **Zero esperas fixas travado no lint:** `waitForTimeout`/`sleep` são proibidos com `playwright/no-wait-for-timeout: 'error'` em `src/` e `tests/` (além de `playwright/no-networkidle: 'error'` em `src/`), checados no CI.
+- **Web-first assertions na UI e sincronismo explícito:** na UI, usamos asserções com reavaliação automática (`toBeVisible`, `toHaveURL`, `toHaveText`) e `page.waitForResponse` acoplado à ação que dispara a requisição; nos specs de API, status e contrato são validados diretamente com `toBe` e `toMatchObject`.
+- **Zero esperas fixas (decisão #4 + trava no lint):** a decisão #4 proíbe tanto `waitForTimeout` quanto `sleep` ou timers fixos. O ESLint barra automaticamente `page.waitForTimeout()` via `playwright/no-wait-for-timeout: 'error'` em `src/` e `tests/` (além de `playwright/no-networkidle: 'error'` em `src/`), checado no CI; outras esperas fixas (como `sleep()` do Node) são barradas na revisão dos PRs.
 - **Seletores resilientes:** prioridade para `getByRole`, `getByPlaceholder` e `getByText`; seletores CSS só aparecem quando a SPA não fornece landmark semântico e sempre com comentário explicando o motivo.
 - **Teardown garantido no `afterEach`:** o slug criado é capturado assim que a resposta HTTP chega e excluído via `DELETE /articles/:slug` no `test.afterEach` (que falha se a exclusão falhar), limpando a massa mesmo quando uma asserção de UI falha.
 - **Mock cirúrgico:** na simulação de falha `500`, `page.route` intercepta apenas `POST` em `**/api/articles` e delega demais requisições com `route.fallback()`, mantendo o restante do fluxo real.
@@ -117,8 +117,10 @@ O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo `
 
 Na aba **Actions** do repositório no GitHub, abra a execução desejada e vá até a seção **Artifacts** (retenção de 14 dias):
 
-- **`playwright-report`**: relatório HTML completo, publicado sempre que o job não é cancelado.
-- **`playwright-failure-artifacts`**: publicado automaticamente quando o job falha, contendo `playwright-report/` e `test-results/` (traces, screenshots e vídeos configurados com `retain-on-failure` / `only-on-failure`).
+- **`playwright-report`**: relatório HTML gerado pelo Playwright, publicado quando o job não é cancelado e a pasta `playwright-report/` existe.
+- **`playwright-failure-artifacts`**: publicado quando o job falha e os arquivos existem, reunindo `playwright-report/` e `test-results/` (traces, screenshots e vídeos configurados com `retain-on-failure` / `only-on-failure`).
+
+Como ambos os passos de upload usam `if-no-files-found: ignore`, falhas anteriores à execução do Playwright (em `npm ci`, `npm run lint`, `npm run typecheck` ou na instalação do Chromium) não geram relatório nem traces e não publicam esses artefatos.
 
 Para inspecionar um trace baixado localmente:
 
