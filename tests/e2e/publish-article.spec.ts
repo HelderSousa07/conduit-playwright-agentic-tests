@@ -40,10 +40,16 @@ test.describe('Parte B — Publicação de artigo com autenticação programáti
     await expect(authenticatedPage).toHaveURL(/\/editor$/);
 
     const createResponse = await editorPage.publishAndWaitForResponse(article);
-    expect(createResponse.status()).toBe(201);
+    let createBody: Partial<ArticleResponse> | undefined;
+    try {
+      createBody = (await createResponse.json()) as Partial<ArticleResponse>;
+    } catch {
+      createBody = undefined;
+    }
+    createdSlug = createBody?.article?.slug;
 
-    const createBody = (await createResponse.json()) as ArticleResponse;
-    createdSlug = createBody.article.slug;
+    expect(createResponse.status()).toBe(201);
+    expect(createdSlug).toBeTruthy();
 
     await expect(authenticatedPage).toHaveURL(`/article/${createdSlug}`);
     await expect(articlePage.titleHeading).toHaveText(article.title);

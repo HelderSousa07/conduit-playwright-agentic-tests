@@ -1,5 +1,3 @@
-import type { APIResponse } from '@playwright/test';
-
 export interface RegisterUserInput {
   username: string;
   email: string;
@@ -67,7 +65,6 @@ export interface ApiErrorResponse {
 }
 
 export interface ApiResponse<T> {
-  raw: APIResponse;
   status: number;
   ok: boolean;
   json<R = T>(): Promise<R>;

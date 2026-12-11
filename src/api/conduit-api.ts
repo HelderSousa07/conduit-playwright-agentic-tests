@@ -14,7 +14,6 @@ export const DEFAULT_API_URL =
 
 function wrapResponse<T>(raw: APIResponse): ApiResponse<T> {
   return {
-    raw,
     status: raw.status(),
     ok: raw.ok(),
     json: <R = T>() => raw.json() as Promise<R>,

@@ -74,9 +74,12 @@ test.describe('Parte A — Cadastro e Autenticação (API)', () => {
     expect(loginResponse.status).toBe(403);
 
     const errorBody = await loginResponse.json<
-      ApiErrorResponse & { user?: { token?: string } }
+      ApiErrorResponse & Record<string, unknown>
     >();
-    expect(errorBody.errors).toBeDefined();
-    expect(errorBody.user?.token).toBeUndefined();
+    expect(errorBody).toEqual({
+      errors: expect.any(Object),
+    });
+    expect(errorBody).not.toHaveProperty('token');
+    expect(errorBody).not.toHaveProperty('user');
   });
 });
