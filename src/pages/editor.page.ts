@@ -7,6 +7,7 @@ export class EditorPage {
   readonly bodyInput: Locator;
   readonly tagsInput: Locator;
   readonly publishButton: Locator;
+  readonly errorMessages: Locator;
 
   constructor(private readonly page: Page) {
     this.titleInput = page.getByPlaceholder('Article Title');
@@ -14,6 +15,13 @@ export class EditorPage {
     this.bodyInput = page.getByPlaceholder('Write your article (in markdown)');
     this.tagsInput = page.getByPlaceholder('Enter tags');
     this.publishButton = page.getByRole('button', { name: 'Publish Article' });
+    // O componente <app-list-errors> renderiza <ul class="error-messages"> sem aria-label
+    // nem landmark que o diferencie da lista de navegação.
+    this.errorMessages = page.locator('.error-messages').getByRole('listitem');
+  }
+
+  tagItem(tag: string): Locator {
+    return this.page.getByText(tag, { exact: true });
   }
 
   async fillArticle(article: CreateArticleInput): Promise<void> {
@@ -31,10 +39,7 @@ export class EditorPage {
     await this.publishButton.click();
   }
 
-  async publishAndWaitForResponse(
-    article: CreateArticleInput,
-  ): Promise<Response> {
-    await this.fillArticle(article);
+  async submitAndWaitForResponse(): Promise<Response> {
     const responsePromise = this.page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&
@@ -42,5 +47,12 @@ export class EditorPage {
     );
     await this.publish();
     return responsePromise;
+  }
+
+  async publishAndWaitForResponse(
+    article: CreateArticleInput,
+  ): Promise<Response> {
+    await this.fillArticle(article);
+    return this.submitAndWaitForResponse();
   }
 }
