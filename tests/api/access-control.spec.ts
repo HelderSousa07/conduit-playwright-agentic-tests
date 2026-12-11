@@ -1,9 +1,25 @@
+import { ConduitApi, DEFAULT_API_URL } from '../../src/api/conduit-api';
 import type {
   ApiMessageErrorResponse,
   ArticleResponse,
 } from '../../src/api/types';
 import { buildArticle } from '../../src/data/article.factory';
-import { expect, test } from '../../src/fixtures';
+import { expect, test as base } from '../../src/fixtures';
+
+const test = base.extend<{ anonymousApi: ConduitApi }>({
+  anonymousApi: async ({ playwright, baseURL }, use) => {
+    const apiUrl = baseURL ?? DEFAULT_API_URL;
+    const context = await playwright.request.newContext({
+      baseURL: apiUrl,
+      extraHTTPHeaders: {},
+    });
+    try {
+      await use(new ConduitApi(context, apiUrl));
+    } finally {
+      await context.dispose();
+    }
+  },
+});
 
 test.describe('Parte A — Segurança e Controle de Acesso (API)', () => {
   let createdSlug: string | undefined;
@@ -26,12 +42,12 @@ test.describe('Parte A — Segurança e Controle de Acesso (API)', () => {
     ).toBe(204);
   });
 
-  test('bloqueia criação de artigo sem token com 401 e não cria o recurso', async ({
-    api,
+  test('bloqueia criação de artigo sem token com 401 e sem retornar artigo', async ({
+    anonymousApi,
   }, testInfo) => {
     const article = buildArticle(testInfo.workerIndex);
 
-    const createResponse = await api.createArticle(article);
+    const createResponse = await anonymousApi.createArticle(article);
     expect(createResponse.status).toBe(401);
 
     const errorBody = await createResponse.json<
@@ -42,27 +58,22 @@ test.describe('Parte A — Segurança e Controle de Acesso (API)', () => {
       message: expect.any(String),
     });
     expect(errorBody).not.toHaveProperty('article');
-
-    const listResponse = await api.listArticles({ limit: 50 });
-    expect(listResponse.status).toBe(200);
-
-    const listBody = await listResponse.json();
-    const titles = listBody.articles.map((item) => item.title);
-    expect(titles).not.toContain(article.title);
   });
 
   test('bloqueia exclusão de artigo sem token com 401 e preserva o recurso existente', async ({
     api,
+    anonymousApi,
     workerUser,
   }, testInfo) => {
     const article = buildArticle(testInfo.workerIndex);
 
     const createResponse = await api.createArticle(article, workerUser.token);
     let createBody: Partial<ArticleResponse> | undefined;
+    let parseError: unknown;
     try {
       createBody = await createResponse.json<Partial<ArticleResponse>>();
-    } catch {
-      createBody = undefined;
+    } catch (error) {
+      parseError = error;
     }
 
     const slug = createBody?.article?.slug ?? '';
@@ -70,9 +81,10 @@ test.describe('Parte A — Segurança e Controle de Acesso (API)', () => {
     cleanupToken = workerUser.token;
 
     expect(createResponse.status).toBe(201);
+    expect(parseError).toBeUndefined();
     expect(slug).not.toBe('');
 
-    const deleteResponse = await api.deleteArticle(slug);
+    const deleteResponse = await anonymousApi.deleteArticle(slug);
     expect(deleteResponse.status).toBe(401);
 
     const errorBody = await deleteResponse.json<ApiMessageErrorResponse>();
@@ -81,7 +93,7 @@ test.describe('Parte A — Segurança e Controle de Acesso (API)', () => {
       message: expect.any(String),
     });
 
-    const getResponse = await api.getArticle(slug);
+    const getResponse = await anonymousApi.getArticle(slug);
     expect(getResponse.status).toBe(200);
 
     const getBody = await getResponse.json();

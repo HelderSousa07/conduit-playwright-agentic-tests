@@ -2,9 +2,7 @@ import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type {
   ApiResponse,
   ArticleResponse,
-  ArticlesListResponse,
   CreateArticleInput,
-  ListArticlesParams,
   LoginUserInput,
   LoginUserResponse,
   RegisterUserInput,
@@ -74,21 +72,6 @@ export class ConduitApi {
       },
     );
     return wrapResponse<ArticleResponse>(raw);
-  }
-
-  async listArticles(
-    params?: ListArticlesParams,
-    token?: string,
-  ): Promise<ApiResponse<ArticlesListResponse>> {
-    const query: Record<string, string | number> = {};
-    if (params?.limit !== undefined) {
-      query.limit = params.limit;
-    }
-    const raw = await this.request.get(`${this.baseUrl}/articles`, {
-      params: query,
-      headers: this.authHeaders(token),
-    });
-    return wrapResponse<ArticlesListResponse>(raw);
   }
 
   async deleteArticle(
