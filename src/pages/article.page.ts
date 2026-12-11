@@ -11,6 +11,10 @@ export class ArticlePage {
     this.bodyContent = page.locator('.article-content');
   }
 
+  async goto(slug: string): Promise<void> {
+    await this.page.goto(`/article/${encodeURIComponent(slug)}`);
+  }
+
   authorLink(username: string): Locator {
     // O link do autor se repete na navbar e na barra de ações; .banner restringe
     // ao cabeçalho do artigo na ausência de landmark semântico.
