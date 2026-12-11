@@ -92,6 +92,9 @@ A fundação já incluiu um cenário de API (A1) e um de UI (B1). Assim o CI tev
 | 15:01 | Sol: #21 APROVADO na rodada 2 (a simulação da mensagem oculta agora falha no `toBeVisible`). Merge do #21; #13 fechada. Os 6 cenários estão na main |
 | 15:01 | Neon do README faz rebase e confere o texto contra os specs integrados |
 | 15:05 | CI da `main` verde nos 4 merges da onda 2. O Sol faz a conferência final do README; o coordenador abre o PR deste registro (#15) |
+| 15:06 | PR #22 (este registro, #15) aberto; Sol despachado para checar a fidelidade |
+| 15:07 | Sol: #19 (README) APROVADO na conferência final contra os specs integrados (10/10 testes). Merge do #19; #14 fechada |
+| depois | Merge deste PR (#22) depois da aprovação do Sol. O horário fica no histórico do GitHub. Em seguida, o Helder aprova tornar o repositório público |
 
 ## Rodadas de revisão
 
@@ -147,7 +150,9 @@ O Sol também confirmou de forma independente, com dois usuários, que o Global 
 
 Resolução: o texto foi corrigido para não prometer mais do que o código faz.
 
-**Rodada 2, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304619796)). O Sol conferiu o B2 integrado e a compatibilidade com o ajuste da #11. Fica pendente uma checagem final contra A2, A3 e B3 depois do merge deles.
+**Rodada 2, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304619796)). O Sol conferiu o B2 integrado e a compatibilidade com o ajuste da #11.
+
+**Conferência final, APROVADO** ([review](https://github.com/HelderSousa07/conduit-playwright-agentic-tests/pull/19#pullrequestreview-6304811435)). Depois do merge de todos os specs, o Neon fez rebase e corrigiu a única divergência, a descrição do mock e do comportamento do B3. O Sol conferiu o README inteiro contra o código final.
 
 ### PR #21: B3, erro 500 simulado
 
