@@ -42,4 +42,8 @@ export class HomePage {
   async openGlobalFeed(): Promise<void> {
     await this.globalFeedTab.click();
   }
+
+  async openArticle(title: string): Promise<void> {
+    await this.articlePreview(title).click();
+  }
 }
